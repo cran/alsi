@@ -2,10 +2,10 @@
 % Please edit documentation in R/alsi.R
 \name{alsi_workflow}
 \alias{alsi_workflow}
-\title{Example workflow using the ALSI package}
+\title{Complete ALSI Analysis Workflow}
 \usage{
 alsi_workflow(
-  path,
+  data,
   vars,
   B_pa = 2000,
   B_boot = 2000,
@@ -14,37 +14,42 @@ alsi_workflow(
 )
 }
 \arguments{
-\item{path}{Path to data file (.xlsx) or data frame}
+\item{data}{Data frame or path to .xlsx file}
 
 \item{vars}{Character vector of binary variable names}
 
-\item{B_pa}{Number of permutations for parallel analysis}
+\item{B_pa}{Number of permutations for parallel analysis (default: 2000)}
 
-\item{B_boot}{Number of bootstrap resamples}
+\item{B_boot}{Number of bootstrap resamples (default: 2000)}
 
-\item{q}{Quantile for parallel analysis}
+\item{q}{Quantile for parallel analysis (default: 0.95)}
 
-\item{seed}{Random seed}
+\item{seed}{Random seed for reproducibility}
 }
 \value{
-List containing all analysis objects
+List (returned invisibly) containing all analysis objects:
+  \item{pa}{Parallel analysis results (class \code{mca_pa})}
+  \item{boot}{Bootstrap stability results (class \code{mca_bootstrap})}
+  \item{fit}{MCA fit object (class \code{mca_fit})}
+  \item{alsi}{ALSI values (class \code{alsi})}
+  \item{K}{Number of dimensions retained based on parallel analysis}
 }
 \description{
-Example workflow using the ALSI package
+Runs a complete ALSI analysis including parallel analysis for dimensionality
+assessment, bootstrap stability evaluation, ALSI computation, and visualization.
 }
 \examples{
 \donttest{
-# Complete workflow
+data(ANR2)
+vars <- c("MDD", "DYS", "DEP", "PTSD", "OCD", "GAD", "ANX", "SOPH", "ADHD")
 results <- alsi_workflow(
-  path = "ANR2.xlsx",
-  vars = c("MDD", "DYS", "DEP", "PTSD", "OCD", "GAD", "ANX", "SOPH", "ADHD"),
-  B_pa = 2000,
-  B_boot = 2000
+  data   = ANR2,
+  vars   = vars,
+  B_pa   = 100,
+  B_boot = 100
 )
-
-# Access components
-results$pa       # Parallel analysis
-results$boot     # Bootstrap stability
-results$alsi     # ALSI values
+results$pa
+results$boot
+results$alsi
 }
 }

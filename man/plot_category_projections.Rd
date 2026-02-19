@@ -28,12 +28,21 @@ plot_category_projections(
 }
 \value{
 No return value, called for side effects. The function creates 
-a scatter plot of category coordinates in the specified 2D subspace, 
-with category labels displayed. If \code{alpha_vec} is provided, it also 
-prints the top categories ranked by their absolute projection onto the 
-ALSI direction to the console.
+  a scatter plot of category coordinates in the specified 2D subspace, 
+  with category labels displayed. If \code{alpha_vec} is provided, it also 
+  prints the top categories ranked by their absolute projection onto the 
+  ALSI direction to the console.
 }
 \description{
 Visualizes category coordinates in a 2D MCA subspace and optionally
 displays projections onto the aggregated ALSI direction.
+}
+\examples{
+\donttest{
+data(ANR2)
+vars <- c("MDD", "DYS", "DEP", "PTSD", "OCD", "GAD", "ANX", "SOPH", "ADHD")
+pa <- mca_pa(ANR2, vars = vars, B = 100, verbose = FALSE)
+fit <- pa$fit
+plot_category_projections(fit, K = pa$K_star)
+}
 }

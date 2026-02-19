@@ -7,7 +7,7 @@
 alsi(Fmat, eig, K)
 }
 \arguments{
-\item{Fmat}{Matrix of row principal coordinates (\eqn{N \times K} or larger)}
+\item{Fmat}{Matrix of row principal coordinates (N x K or larger)}
 
 \item{eig}{Vector of eigenvalues (inertias)}
 

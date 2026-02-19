@@ -21,13 +21,17 @@ mca_bootstrap(data, vars, K, B = 2000, seed = 20260123, verbose = TRUE)
 }
 \value{
 S3 object of class \code{mca_bootstrap} containing:
-  \item{ref}{Reference MCA fit}
+  \item{ref}{Reference MCA fit object (class \code{mca_fit})}
   \item{K}{Number of dimensions assessed}
-  \item{B}{Number of bootstrap resamples}
-  \item{angles}{Matrix of principal angles (\eqn{B \times K})}
-  \item{tucker}{Matrix of Tucker congruence coefficients (\eqn{B \times K})}
-  \item{angles_summary}{Summary statistics for angles}
-  \item{tucker_summary}{Summary statistics for congruence}
+  \item{B}{Number of bootstrap resamples performed}
+  \item{angles}{Matrix of principal angles in degrees (B x K), measuring
+    subspace similarity between bootstrap and reference solutions}
+  \item{tucker}{Matrix of Tucker congruence coefficients (B x K), measuring
+    dimension-level similarity after Procrustes alignment}
+  \item{angles_summary}{Summary statistics (median, 5th, 95th percentiles) 
+    for principal angles}
+  \item{tucker_summary}{Summary statistics (median, 5th, 95th percentiles) 
+    for Tucker congruence coefficients}
 }
 \description{
 Evaluates reproducibility of retained MCA dimensions via bootstrap resampling.
@@ -36,9 +40,10 @@ Tucker's congruence coefficients (dimension-level).
 }
 \examples{
 \donttest{
+# Using included ANR2 dataset
 data(ANR2)
-boot <- mca_bootstrap(ANR2, vars = names(ANR2), K = 3, B = 100)
+vars <- c("MDD", "DYS", "DEP", "PTSD", "OCD", "GAD", "ANX", "SOPH", "ADHD")
+boot <- mca_bootstrap(ANR2, vars = vars, K = 3, B = 100)
 print(boot)
-plot(boot)
 }
 }

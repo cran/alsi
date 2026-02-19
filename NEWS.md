@@ -1,4 +1,16 @@
-# alsi 0.1.0
+# alsi 0.1.3
+
+## Patch Update
+
+* Fixed floating-point precision issue in `mca_pa()` causing `K_star`
+  to be overcounted by 1 in edge cases where observed and reference
+  eigenvalues are very close in magnitude
+* Corrected GitHub repository URL in README
+* Renamed `path` argument to `data` in `alsi_workflow()` for
+  consistency with `mca_pa()` and `mca_bootstrap()`
+* Updated citation version number in README
+
+# alsi 0.1.2
 
 ## Initial CRAN Release
 

@@ -47,7 +47,8 @@ permuted data to identify statistically meaningful dimensions.
 \donttest{
 # Using included ANR2 dataset
 data(ANR2)
-pa <- mca_pa(ANR2, vars = names(ANR2), B = 100)
+vars <- c("MDD", "DYS", "DEP", "PTSD", "OCD", "GAD", "ANX", "SOPH", "ADHD")
+pa <- mca_pa(ANR2, vars = vars, B = 100)
 print(pa$K_star)
 }
 }
