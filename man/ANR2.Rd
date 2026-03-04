@@ -3,47 +3,39 @@
 \docType{data}
 \name{ANR2}
 \alias{ANR2}
-\title{Example Eating Disorder Diagnostic Data}
+\title{ANR2: Binary Psychiatric Comorbidity Dataset}
 \format{
-A data frame with 1261 rows and 13 variables:
+A data frame with 13 columns:
 \describe{
-  \item{MDD}{Major Depressive Disorder (0 = absent, 1 = present)}
-  \item{DYS}{Dysthymia (0 = absent, 1 = present)}
-  \item{DEP}{Depression (0 = absent, 1 = present)}
-  \item{PTSD}{Post-Traumatic Stress Disorder (0 = absent, 1 = present)}
-  \item{OCD}{Obsessive-Compulsive Disorder (0 = absent, 1 = present)}
-  \item{GAD}{Generalized Anxiety Disorder (0 = absent, 1 = present)}
-  \item{ANX}{Anxiety (0 = absent, 1 = present)}
-  \item{SOPH}{Social Phobia (0 = absent, 1 = present)}
-  \item{ADHD}{Attention-Deficit/Hyperactivity Disorder (0 = absent, 1 = present)}
-  \item{pre_bmi}{Pre-treatment Body Mass Index (numeric)}
-  \item{post_bmi}{Post-treatment Body Mass Index (numeric)}
-  \item{pre_EDI}{Pre-treatment Eating Disorder Inventory score (numeric)}
-  \item{post_EDI}{Post-treatment Eating Disorder Inventory score (numeric)}
+  \item{MDD}{Major Depressive Disorder (0/1)}
+  \item{DYS}{Dysthymia (0/1)}
+  \item{DEP}{Depressive disorder NOS (0/1)}
+  \item{PTSD}{Post-Traumatic Stress Disorder (0/1)}
+  \item{OCD}{Obsessive-Compulsive Disorder (0/1)}
+  \item{GAD}{Generalized Anxiety Disorder (0/1)}
+  \item{ANX}{Anxiety disorder NOS (0/1)}
+  \item{SOPH}{Social Phobia (0/1)}
+  \item{ADHD}{Attention Deficit Hyperactivity Disorder (0/1)}
+  \item{pre_EDI}{Pre-treatment EDI score (numeric)}
+  \item{post_EDI}{Post-treatment EDI score (numeric)}
+  \item{pre_bmi}{Pre-treatment BMI (numeric)}
+  \item{post_bmi}{Post-treatment BMI (numeric)}
 }
-}
-\source{
-Baylor College of Medicine eating disorder treatment program data.
-  Data have been de-identified and anonymized for research purposes.
 }
 \usage{
-ANR2
+data(ANR2)
 }
 \description{
-Individual-level binary diagnostic data for eating disorder patients,
-including nine psychiatric diagnoses and pre/post treatment measures.
+A binary indicator dataset recording the presence (1) or absence (0) of
+nine psychiatric diagnoses for a sample of patients. The dataset is
+included as the primary example dataset for the binary MCA pipeline
+(\code{\link{alsi_workflow}}).
 }
 \examples{
 data(ANR2)
-
-# Examine structure
-str(ANR2)
-
-# View diagnostic variables
 vars <- c("MDD", "DYS", "DEP", "PTSD", "OCD", "GAD", "ANX", "SOPH", "ADHD")
-head(ANR2[, vars])
-
-# Check prevalence of diagnoses
-colMeans(ANR2[, vars], na.rm = TRUE)
+\donttest{
+results <- alsi_workflow(ANR2, vars = vars, B_pa = 100, B_boot = 100)
+}
 }
 \keyword{datasets}

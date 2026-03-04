@@ -1,7 +1,7 @@
-## =======================================================================
-## ALSI: Aggregated Latent Space Index for MCA
-## Core functions for stability-validated aggregation
-## =======================================================================
+## R/binary.R  -  alsi package v0.2.0
+## alsi_workflow() binary ALSI via MCA. Ported from balsi.R (CRAN v0.1.3).
+## Internal helpers renamed .alsi_*. summarise_matrix -> .alsi_summarise_matrix.
+## ALSI = variance-weighted L2 norm (unsigned). K from PA only.
 
 ## ---- Utility Functions ----
 #' @importFrom stats complete.cases quantile median model.matrix setNames
@@ -11,7 +11,7 @@ NULL
 
 #' Read Excel file with fallback options
 #' @keywords internal
-.read_xlsx <- function(path) {
+.alsi_read_xlsx <- function(path) {
   if (requireNamespace("readxl", quietly = TRUE)) {
     return(as.data.frame(readxl::read_xlsx(path)))
   }
@@ -23,7 +23,7 @@ NULL
 
 #' Convert various formats to binary 0/1
 #' @keywords internal
-to01 <- function(x) {
+.alsi_to01 <- function(x) {
   if (is.logical(x)) return(as.integer(x))
   if (is.factor(x)) x <- as.character(x)
   
@@ -43,7 +43,7 @@ to01 <- function(x) {
 
 #' Create disjunctive (indicator) matrix from binary data
 #' @keywords internal
-make_disjunctive <- function(X01) {
+.alsi_make_disjunctive <- function(X01) {
   X01 <- as.data.frame(X01)
   
   out <- lapply(names(X01), function(v) {
@@ -60,7 +60,7 @@ make_disjunctive <- function(X01) {
 
 #' Summarize matrix columns (median and quantiles)
 #' @keywords internal
-summarise_matrix <- function(X, probs = c(0.05, 0.95)) {
+.alsi_summarise_matrix <- function(X, probs = c(0.05, 0.95)) {
   t(apply(X, 2, function(x) {
     c(median = median(x, na.rm = TRUE),
       setNames(quantile(x, probs = probs, na.rm = TRUE), 
@@ -75,10 +75,10 @@ summarise_matrix <- function(X, probs = c(0.05, 0.95)) {
 #' @param Xbin01 Data frame or matrix with binary (0/1) variables
 #' @return List containing MCA results with eigenvalues, coordinates, and masses
 #' @keywords internal
-mca_indicator <- function(Xbin01) {
+.alsi_mca_indicator <- function(Xbin01) {
   # Validate and convert to binary
   Xbin01 <- as.data.frame(Xbin01)
-  Xbin01[] <- lapply(Xbin01, to01)
+  Xbin01[] <- lapply(Xbin01, .alsi_to01)
   Xbin01 <- Xbin01[complete.cases(Xbin01), , drop = FALSE]
   
   N <- nrow(Xbin01)
@@ -88,7 +88,7 @@ mca_indicator <- function(Xbin01) {
   if (J < 2) stop("Need at least 2 variables for MCA.")
   
   # Create disjunctive coding
-  Xd <- make_disjunctive(Xbin01)
+  Xd <- .alsi_make_disjunctive(Xbin01)
   M <- ncol(Xd)
   
   # Correspondence matrix
@@ -198,7 +198,7 @@ mca_pa <- function(data,
                    verbose = TRUE) {
   
   # Load and prepare data
-  dat <- if (is.character(data)) .read_xlsx(data) else as.data.frame(data)
+  dat <- if (is.character(data)) .alsi_read_xlsx(data) else as.data.frame(data)
   
   if (!all(vars %in% names(dat))) {
     missing <- setdiff(vars, names(dat))
@@ -207,11 +207,11 @@ mca_pa <- function(data,
   
   # Clean data once
   Xbin <- dat[, vars, drop = FALSE]
-  Xbin[] <- lapply(Xbin, to01)
+  Xbin[] <- lapply(Xbin, .alsi_to01)
   Xbin <- Xbin[complete.cases(Xbin), , drop = FALSE]
   
   # Reference MCA
-  fit0 <- mca_indicator(Xbin)
+  fit0 <- .alsi_mca_indicator(Xbin)
   eig_obs <- fit0$eig
   Kmax <- length(eig_obs)
   
@@ -227,7 +227,7 @@ mca_pa <- function(data,
   for (b in seq_len(B)) {
     # Permute within each variable
     Xp <- as.data.frame(lapply(Xbin, sample, replace = FALSE))
-    eig_perm[b, ] <- mca_indicator(Xp)$eig
+    eig_perm[b, ] <- .alsi_mca_indicator(Xp)$eig
     
     if (verbose) setTxtProgressBar(pb, b)
   }
@@ -391,7 +391,7 @@ mca_bootstrap <- function(data,
                           verbose = TRUE) {
   
   # Load and prepare data
-  dat <- if (is.character(data)) .read_xlsx(data) else as.data.frame(data)
+  dat <- if (is.character(data)) .alsi_read_xlsx(data) else as.data.frame(data)
   
   if (!all(vars %in% names(dat))) {
     missing <- setdiff(vars, names(dat))
@@ -400,11 +400,11 @@ mca_bootstrap <- function(data,
   
   # Clean data once
   Xbin <- dat[, vars, drop = FALSE]
-  Xbin[] <- lapply(Xbin, to01)
+  Xbin[] <- lapply(Xbin, .alsi_to01)
   Xbin <- Xbin[complete.cases(Xbin), , drop = FALSE]
   
   # Reference fit
-  fit_ref <- mca_indicator(Xbin)
+  fit_ref <- .alsi_mca_indicator(Xbin)
   
   if (K < 1 || K > ncol(fit_ref$svd$v)) {
     stop("K must be between 1 and ", ncol(fit_ref$svd$v))
@@ -429,7 +429,7 @@ mca_bootstrap <- function(data,
     # Bootstrap resample
     idx <- sample.int(N, size = N, replace = TRUE)
     Xb <- fit_ref$Xbin[idx, , drop = FALSE]
-    fit_b <- mca_indicator(Xb)
+    fit_b <- .alsi_mca_indicator(Xb)
     
     # Extract K-dimensional solutions
     Vb <- fit_b$svd$v[, 1:K, drop = FALSE]
@@ -455,8 +455,8 @@ mca_bootstrap <- function(data,
   colnames(tucker) <- paste0("phi", 1:K)
   
   # Summary statistics
-  angles_summary <- summarise_matrix(angles, probs = c(0.05, 0.95))
-  tucker_summary <- summarise_matrix(tucker, probs = c(0.05, 0.95))
+  angles_summary <- .alsi_summarise_matrix(angles, probs = c(0.05, 0.95))
+  tucker_summary <- .alsi_summarise_matrix(tucker, probs = c(0.05, 0.95))
   
   out <- structure(
     list(
@@ -809,11 +809,62 @@ alsi_workflow <- function(data,
   cat("Workflow complete!\n")
   cat("========================================\n")
   
-  invisible(list(
-    pa = pa,
-    boot = boot,
-    fit = fit,
-    alsi = alsi_obj,
-    K = K
-  ))
+  ## Build stability_table in the cross-pipeline agreed format
+  ang_sum  <- boot$angles_summary
+  tuc_sum  <- boot$tucker_summary
+  eig_K    <- fit$eig[seq_len(K)]
+  stab_tbl <- data.frame(
+    Dimension         = seq_len(K),
+    Eigenvalue        = round(eig_K,              6L),
+    Cum_eigen_pct     = round(100 * cumsum(eig_K) / sum(eig_K), 1L),
+    Angle_deg_median  = round(ang_sum[, "median"], 2L),
+    Angle_deg_p5      = round(ang_sum[, "p5"],     2L),
+    Angle_deg_p95     = round(ang_sum[, "p95"],    2L),
+    Tucker_phi_median = round(tuc_sum[, "median"], 3L),
+    Tucker_phi_p5     = round(tuc_sum[, "p5"],     3L),
+    Tucker_phi_p95    = round(tuc_sum[, "p95"],    3L),
+    Grade_Tucker      = .alsi_tucker_grade(tuc_sum[, "median"]),
+    stringsAsFactors  = FALSE
+  )
+
+  pa_tbl <- data.frame(
+    Dimension    = seq_len(length(pa$eig_obs)),
+    Observed     = round(pa$eig_obs, 5L),
+    Reference    = round(pa$eig_q,   5L),
+    Exceeds_null = pa$eig_obs > pa$eig_q,
+    stringsAsFactors = FALSE
+  )
+
+  out <- structure(list(
+    ALSI_index      = alsi_obj$alpha,
+    ALSI_z          = as.vector(scale(alsi_obj$alpha)),
+    K_PA            = K,
+    K_star          = K,
+    Z_ref           = fit$F[, seq_len(K), drop = FALSE],
+    lambda_rot      = eig_K,
+    stability_table = stab_tbl,
+    pa_table        = pa_tbl,
+    n_skipped       = 0L,
+    alsi_obj        = alsi_obj,
+    pa              = pa,
+    boot            = boot,
+    fit             = fit,
+    call            = match.call()
+  ), class = "alsi_binary")
+
+  invisible(out)
+}
+
+#' @export
+print.alsi_binary <- function(x, ...) {
+  cat("alsi_binary (MCA, variance-weighted L2 norm)\n")
+  cat(sprintf("  K_PA = K* = %d  |  N = %d\n", x$K_star, length(x$ALSI_index)))
+  cat("\nStability table:\n")
+  print(x$stability_table[, c("Dimension","Eigenvalue","Angle_deg_median",
+                               "Tucker_phi_median","Grade_Tucker")],
+        row.names = FALSE)
+  cat(sprintf("\nALSI (raw, range [%.3f, %.3f]):\n",
+              min(x$ALSI_index), max(x$ALSI_index)))
+  print(round(summary(x$ALSI_index), 4L))
+  invisible(x)
 }
